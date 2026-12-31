@@ -19,23 +19,47 @@ def hero_svg(title,color,seed):
     waves="".join(f'<path d="M0 {300+i*28} Q 200 {260+i*28} 400 {300+i*28} T 800 {300+i*28} V450 H0Z" fill="{color}" opacity="{0.14+i*0.13}"/>' for i in range(4))
     drops="".join(f'<circle cx="{80+((seed*97+i*173)%640)}" cy="{60+((seed*53+i*71)%170)}" r="{7+(seed+i)%14}" fill="#39B9D5" opacity="0.55"/>' for i in range(6))
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="{esc(title)} illustration"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#103B5C"/><stop offset="1" stop-color="{color}"/></linearGradient></defs><rect width="800" height="450" fill="url(#g)"/>{drops}<path d="M400 70C400 70 300 190 300 262a100 100 0 0 0 200 0C500 190 400 70 400 70Z" fill="#EAF5F9" opacity="0.94"/><path d="M348 272 400 220l52 52v52h-34v-34h-36v34h-34Z" fill="#103B5C"/>{waves}</svg>'''
+
+# Real photos from Pexels (free to use, https://www.pexels.com/license/). Remote URLs only:
+# snapshot push supports UTF-8 text, so no binary files in repo. All IDs verified HTTP 200 image.
+def px(pid,w=1200): return f"https://images.pexels.com/photos/{pid}/pexels-photo-{pid}.jpeg?auto=compress&cs=tinysrgb&w={w}"
+HERO_PHOTO=28447776
+CAT_PHOTOS={"water-damage-fundamentals":6346148,"causes-and-types":17180355,"flood-damage":28447764,"basement-water-damage":35493895,"mold-and-moisture":94927,"prevention-and-maintenance":462358,"insurance-education":7734574,"repair-and-restoration-education":4389919,"water-damage-costs":6963017,"tools-and-research":7969726}
+ART_PHOTOS={"what-is-water-damage":31724660,"categories-of-water-clean-gray-black":4118547,"how-water-moves-through-a-home":1146568,"water-damage-timeline-hours-to-weeks":4305939,"burst-pipe-causes-and-first-steps":14845870,"hidden-leaks-signs-and-detection":36787115,"roof-leaks-and-ceiling-stains":5479840,"appliance-leaks-washers-water-heaters":10344208,"flash-flood-safety-and-damage":28447757,"river-and-coastal-flooding-basics":19262890,"storm-damage-rain-wind-and-water-intrusion":1123445,"flood-prevention-home-level-measures":41678591,"why-basements-flood":10847199,"sump-pumps-how-they-work":35539079,"foundation-cracks-and-seepage":13023755,"mold-basics-what-it-needs-to-grow":989941,"indoor-humidity-ideal-ranges":37637713,"moisture-meters-how-to-read-them":17621449,"condensation-causes-and-fixes":20533217,"seasonal-home-water-checklist":12365878,"leak-prevention-under-sinks-and-baths":5710334,"pipe-protection-freezing-weather":35915028,"gutters-downspouts-and-grading":13307118,"homeowners-insurance-water-damage-us":7734569,"flood-insurance-basics-us":28447770,"documenting-a-water-damage-claim":8441817,"water-damage-deductibles-and-limits":7680696,"water-extraction-education":6196567,"structural-drying-science":37564032,"drying-drywall-wood-and-floors":8082310,"when-materials-must-be-removed":3964604,"what-drives-water-damage-repair-cost":8068819,"reading-a-restoration-estimate":6282115,"cost-estimator-assumptions-guide":9572391,"how-to-use-a-hygrometer":6626988,"reading-research-and-standards":8278870,"water-damage-documentation-checklist-guide":6282114}
+TOOL_PHOTOS={"cost":12955837,"humidity":9547840,"drying":7513188,"checklist":29568695}
+def art_photo(a,w=1200): return px(ART_PHOTOS.get(a[0],HERO_PHOTO),w)
+def cat_photo(c,w=1200): return px(CAT_PHOTOS.get(c[0],HERO_PHOTO),w)
 NAV=[("Home","/"),("Water Damage","/water-damage-fundamentals/"),("Flooding","/flood-damage/"),("Mold","/mold-and-moisture/"),("Insurance","/insurance-education/"),("Guides","/causes-and-types/"),("Tools","/tools/"),("Resources","/roadmap/")]
+def drop_items():
+    def ci(i): c=CATEGORIES[i]; return (c[1],cat_url(c),c[2][:80]+"...",CAT_PHOTOS[c[0]])
+    def ai(slug):
+        a=[x for x in A if x[0]==slug][0]; return (a[2],art_url(a),a[3][:80]+"...",ART_PHOTOS[slug])
+    return [
+     ("Water Damage","/water-damage-fundamentals/",[ci(0),ci(1),ci(3),ci(7)]),
+     ("Flooding","/flood-damage/",[ci(2),ai("flash-flood-safety-and-damage"),ai("flood-prevention-home-level-measures"),ai("flood-insurance-basics-us")]),
+     ("Mold & Moisture","/mold-and-moisture/",[ci(4),ai("indoor-humidity-ideal-ranges"),ai("moisture-meters-how-to-read-them"),ai("condensation-causes-and-fixes"),ci(5)]),
+     ("Insurance & Costs","/insurance-education/",[ci(6),ci(8),ai("homeowners-insurance-water-damage-us"),ai("what-drives-water-damage-repair-cost"),("Cost Educational Estimator","/tools/cost-estimator/","Complexity index tool with stated assumptions.",TOOL_PHOTOS["cost"])]),
+     ("Guides","/causes-and-types/",[ci(i) for i in range(10)]),
+     ("Tools & Resources","/tools/",[("All Educational Tools","/tools/","Four original tools, no data collected.",CAT_PHOTOS["tools-and-research"]),("Drying Time Calculator","/tools/drying-time-calculator/","Factor based drying range.",TOOL_PHOTOS["drying"]),("Humidity Guide","/tools/humidity-guide/","Relative humidity and dew point.",TOOL_PHOTOS["humidity"]),("Documentation Checklist","/tools/documentation-checklist/","Checkable, printable damage record.",TOOL_PHOTOS["checklist"]),("200 Topic Roadmap","/roadmap/","Transparent publishing plan.",7969726),("Sources & References","/sources-and-references/","EPA, Ready.gov, FloodSmart, IICRC.",8278870)]),
+    ]
 def header(active=""):
-    mega="".join(f'<a href="{cat_url(c)}"><strong>{esc(c[1])}</strong><span>{esc(c[2][:90])}...</span></a>' for c in CATEGORIES)
-    nav=""
-    for label,url in NAV:
-        cls=' class="active"' if label==active else ""
-        if label=="Guides":
-            nav+=f'<div class="has-mega"><button class="navbtn" aria-haspopup="true" aria-expanded="false">Guides</button><div class="mega" role="menu">{mega}</div></div>'
-        else:
-            nav+=f'<a href="{url}"{cls}>{label}</a>'
+    drops=drop_items()
+    nav=f'<a href="/"{" class=\"active\"" if active=="Home" else ""}>Home</a>'
+    for label,url,items in drops:
+        mega="mega " if len(items)>6 else ""
+        links="".join(f'<a class="drop-item" href="{u}"><img src="{px(pid,240)}" alt="" width="72" height="54" loading="lazy"><span><strong>{esc(t)}</strong><small>{esc(d)}</small></span></a>' for t,u,d,pid in items)
+        nav+=f'<div class="has-drop"><button class="navbtn" aria-haspopup="true" aria-expanded="false">{esc(label)} <span class="chev" aria-hidden="true">&#9662;</span></button><div class="drop {mega}" role="menu"><a class="drop-head" href="{url}">{esc(label)} overview</a>{links}</div></div>'
+    drawer=f'<a href="/">Home</a>'
+    for label,url,items in drops:
+        links="".join(f'<a href="{u}">{esc(t)}</a>' for t,u,d,pid in items)
+        drawer+=f'<div class="acc"><button class="acc-btn" aria-expanded="false">{esc(label)} <span class="chev" aria-hidden="true">&#9662;</span></button><div class="acc-panel"><a href="{url}"><strong>{esc(label)} overview</strong></a>{links}</div></div>'
     return f'''<div class="announce">100% informational and educational. No services, no lead generation, no booking.</div>
 <header class="site-header"><div class="wrap header-in">
 <a class="brand" href="/" aria-label="{BRAND} home"><span class="logo">{LOGO}</span><span><strong>Water Damage</strong><small>KNOWLEDGE HUB</small></span></a>
 <nav class="main-nav" aria-label="Main navigation">{nav}</nav>
 <div class="header-actions"><button class="iconbtn" id="searchToggle" aria-label="Open search" aria-expanded="false">&#128269;</button><button class="iconbtn burger" id="menuToggle" aria-label="Open menu" aria-expanded="false">&#9776;</button></div>
 </div><div class="searchbar" id="searchbar" hidden><div class="wrap"><form action="/search/" method="get" role="search"><label class="sr" for="q">Search guides</label><input id="q" name="q" type="search" placeholder="Search water damage topics..." autocomplete="off"><button type="submit">Search</button></form><div id="suggestions" class="suggestions" aria-live="polite"></div></div></div>
-<nav class="drawer" id="drawer" aria-label="Mobile navigation" hidden>{nav}<a href="/about/">About</a><a href="/contact/">Contact</a></nav></header>
+<nav class="drawer" id="drawer" aria-label="Mobile navigation" hidden>{drawer}<a href="/about/">About</a><a href="/contact/">Contact</a></nav></header>
 <div class="progress" id="progress" aria-hidden="true"></div>'''
 def footer():
     cats="".join(f'<li><a href="{cat_url(c)}">{esc(c[1])}</a></li>' for c in CATEGORIES[:5])
@@ -45,8 +69,8 @@ def footer():
 <div><h3>Explore</h3><ul>{cats}</ul></div><div><h3>More topics</h3><ul>{cats2}</ul></div>
 <div><h3>Information</h3><ul><li><a href="/about/">About Us</a></li><li><a href="/editorial-policy/">Editorial Policy</a></li><li><a href="/authors/">Authors</a></li><li><a href="/sources-and-references/">Sources and References</a></li><li><a href="/contact/">Contact</a></li></ul></div>
 <div><h3>Resources and legal</h3><ul><li><a href="/tools/">Calculators and Tools</a></li><li><a href="/roadmap/">200 Topic Roadmap</a></li><li><a href="/sitemap/">Sitemap</a></li><li><a href="/privacy-policy/">Privacy Policy</a></li><li><a href="/terms/">Terms</a></li><li><a href="/cookie-policy/">Cookie Policy</a></li><li><a href="/disclaimer/">Disclaimer</a></li></ul></div>
-</div><div class="wrap foot-bottom"><p>&copy; 2027 {BRAND}. All rights reserved. Educational content only, not professional, medical, legal or insurance advice.</p></div></footer>'''
-def page(path,title,desc,body,active="",schema=None,noindex=False,og_image="/images/home-hero.svg"):
+</div><div class="wrap foot-bottom"><p>&copy; 2027 {BRAND}. All rights reserved. Educational content only, not professional, medical, legal or insurance advice. Photography via <a href="https://www.pexels.com" rel="noopener" target="_blank">Pexels</a>.</p></div></footer>'''
+def page(path,title,desc,body,active="",schema=None,noindex=False,og_image=None):
     url=BASE+path
     robots='<meta name="robots" content="noindex,follow">' if noindex else '<meta name="robots" content="index,follow">'
     org={"@context":"https://schema.org","@type":"Organization","name":BRAND,"url":BASE+"/","logo":BASE+"/images/logo.svg"}
@@ -55,14 +79,14 @@ def page(path,title,desc,body,active="",schema=None,noindex=False,og_image="/ima
     sj="".join(f'<script type="application/ld+json">{json.dumps(s)}</script>' for s in schemas)
     doc=f'''<!DOCTYPE html><html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title><meta name="description" content="{esc(desc)}">{robots}<link rel="canonical" href="{url}">
-<meta property="og:type" content="website"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{BASE}{og_image}">
+<meta property="og:type" content="website"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{og_image if og_image and og_image.startswith('http') else BASE+(og_image or px(HERO_PHOTO,1200))}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(title)}"><meta name="twitter:description" content="{esc(desc)}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/images/logo.svg"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css">{sj}</head><body>
 <a class="skip" href="#main">Skip to content</a>{header(active)}<main id="main">{body}</main>{footer()}
-<script src="/assets/app.js" defer></script></body></html>'''
+<button id="toTop" class="to-top" aria-label="Back to top">&#8593;</button><script src="/assets/app.js" defer></script></body></html>'''
     rel=path.strip("/")
     write((rel+"/index.html") if rel else "index.html",doc)
     if not noindex: pages.append((path,title,desc))
@@ -73,7 +97,7 @@ def crumbs(items):
     return f'<nav class="crumbs" aria-label="Breadcrumb"><ol>{lis}</ol></nav>',schema
 def card(a):
     c=CATEGORIES[a[1]]
-    return f'''<article class="card"><a href="{art_url(a)}"><img src="/images/{a[0]}.svg" alt="Illustration for {esc(a[2])}" width="800" height="450" loading="lazy"></a><div class="card-body"><span class="tag">{esc(c[1])}</span><h3><a href="{art_url(a)}">{esc(a[2])}</a></h3><p>{esc(a[3][:150])}...</p><span class="meta">Updated {DATE} &middot; {reading(a)} min read</span></div></article>'''
+    return f'''<article class="card"><a href="{art_url(a)}"><img src="{art_photo(a,800)}" alt="Photo illustrating {esc(a[2])}" width="800" height="450" loading="lazy"></a><div class="card-body"><span class="tag">{esc(c[1])}</span><h3><a href="{art_url(a)}">{esc(a[2])}</a></h3><p>{esc(a[3][:150])}...</p><span class="meta">Updated {DATE} &middot; {reading(a)} min read</span></div></article>'''
 def reading(a):
     words=len(" ".join([a[3],a[4]]+a[5]+a[6]+a[7]).split())+420
     return max(4,round(words/180))
@@ -135,7 +159,52 @@ table{width:100%;border-collapse:collapse;background:#fff}th,td{border:1px solid
 :focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
 @media(max-width:1023px){.main-nav{display:none}.burger{display:block}.header-actions{margin-left:auto}.hero-grid,.split{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}.foot-grid{grid-template-columns:1fr 1fr}.article-layout{grid-template-columns:1fr}.toc{position:static}}
 @media(max-width:640px){.grid,.grid2,.stats{grid-template-columns:1fr}.hero{padding:40px 0}.hero-search,.searchbar form{flex-direction:column}.foot-grid{grid-template-columns:1fr}.brand strong{font-size:1rem}.section{padding:38px 0}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Perfection upgrade: dropdowns, photos, animation */
+.main-nav{gap:2px}.navbtn .chev{display:inline-block;transition:transform .25s;font-size:.75em}
+.has-drop{position:relative}
+.drop{position:absolute;left:50%;top:calc(100% + 12px);transform:translate(-50%,10px);width:380px;max-width:92vw;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 28px 70px rgba(16,59,92,.22);padding:10px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,transform .25s ease,visibility .25s;z-index:60}
+.drop.mega{width:680px;display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.has-drop:hover .drop,.has-drop:focus-within .drop,.has-drop.open .drop{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0)}
+.has-drop:hover .chev,.has-drop.open .chev{transform:rotate(180deg)}
+.drop-head{grid-column:1/-1;font-weight:800;color:var(--navy)!important;background:var(--ice);border-radius:12px;padding:10px 12px;margin-bottom:6px}
+.drop-item{display:flex!important;gap:12px;align-items:center;padding:8px!important;border-radius:12px}
+.drop-item img{width:72px;height:54px;object-fit:cover;border-radius:10px;flex:0 0 72px}
+.drop-item strong{display:block;color:var(--navy);font-size:.92rem;line-height:1.3}
+.drop-item small{display:block;color:var(--mut);font-weight:400;font-size:.8rem;line-height:1.35}
+.drawer .acc{border-bottom:1px solid var(--ice)}
+.acc-btn{display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px 6px;background:none;border:0;font:inherit;font-weight:700;color:var(--navy);cursor:pointer;text-align:left}
+.acc-btn .chev{transition:transform .3s}.acc.open .acc-btn .chev{transform:rotate(180deg)}
+.acc-panel{max-height:0;overflow:hidden;transition:max-height .35s ease}
+.acc.open .acc-panel{max-height:640px}
+.acc-panel a{display:block;padding:10px 14px;color:var(--slate);font-weight:500}
+.hero{position:relative;overflow:hidden;background:linear-gradient(120deg,var(--navy),var(--ocean) 55%,#0aa2c0,var(--navy));background-size:220% 220%;animation:heroFlow 14s ease infinite}
+@keyframes heroFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.hero:after{content:"";position:absolute;left:-10%;right:-10%;bottom:-70px;height:120px;background:radial-gradient(ellipse at 30% 0,rgba(57,185,213,.5),transparent 60%),radial-gradient(ellipse at 75% 0,rgba(255,255,255,.28),transparent 55%);border-radius:50%;animation:waveMove 7s ease-in-out infinite alternate;pointer-events:none}
+@keyframes waveMove{from{transform:translateX(-2%) translateY(0)}to{transform:translateX(2%) translateY(-10px)}}
+.hero-grid{position:relative;z-index:1}
+.hero-photo{aspect-ratio:16/9;object-fit:cover;width:100%;animation:floatIn 1s ease both}
+@keyframes floatIn{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+.hero h1,.hero p,.hero .pills,.hero-search{animation:rise .7s ease both}.hero p{animation-delay:.08s}.hero-search{animation-delay:.16s}
+.card{overflow:hidden}.card img,.cat-tile img{transition:transform .45s ease}
+.card:hover img,.cat-tile:hover img{transform:scale(1.06)}
+.card:hover{transform:translateY(-5px)}
+.cat-tile{overflow:hidden;padding:0 0 22px}.cat-tile img{width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:16px}
+.cat-tile h3,.cat-tile p,.cat-tile .tag,.cat-tile>a{margin-left:22px;margin-right:22px}
+.cat-tile .tag{margin-bottom:8px}
+.tool-photo{width:100%;height:240px;object-fit:cover;border-radius:14px;margin-bottom:20px}
+.btn,button.primary,.searchbar button{transition:transform .2s,box-shadow .2s,background .2s}
+.btn:hover,button.primary:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(8,126,170,.35);text-decoration:none}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.rv.in{opacity:1;transform:none}
+details.faq summary{list-style:none;display:flex;justify-content:space-between;gap:12px}
+details.faq summary:after{content:"+";color:var(--ocean);font-size:1.2rem;transition:transform .25s}
+details.faq[open] summary:after{transform:rotate(45deg)}
+.to-top{position:fixed;right:18px;bottom:18px;width:48px;height:48px;border-radius:50%;border:0;background:var(--ocean);color:#fff;font-size:1.2rem;cursor:pointer;box-shadow:0 12px 30px rgba(16,59,92,.3);opacity:0;visibility:hidden;transform:translateY(12px);transition:.3s;z-index:70}
+.to-top.show{opacity:1;visibility:visible;transform:none}
+@media(max-width:1200px){.main-nav a,.navbtn{padding:10px 7px;font-size:.9rem}}
+@media(max-width:1023px){.drop{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1!important;transform:none!important}}
 @media print{.site-header,.site-footer,.announce,.progress{display:none}body{background:#fff}}
 '''
 JS=r'''
@@ -146,6 +215,24 @@ var st=document.getElementById('searchToggle'),sb=document.getElementById('searc
 function loadIdx(){if(idx)return Promise.resolve(idx);return fetch('/assets/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;return d}).catch(function(){return[]});}
 if(st&&sb){st.addEventListener('click',function(){var open=sb.hidden;sb.hidden=!open;st.setAttribute('aria-expanded',open);if(open&&q)q.focus();loadIdx();});}
 if(q&&sug){q.addEventListener('input',function(){var v=q.value.trim().toLowerCase();if(v.length<2){sug.innerHTML='';return;}loadIdx().then(function(d){var m=d.filter(function(x){return (x.title+' '+x.category+' '+x.desc).toLowerCase().indexOf(v)>-1}).slice(0,6);sug.innerHTML=m.length?m.map(function(x){return '<a href="'+x.url+'"><strong>'+x.title+'</strong><br><small>'+x.category+'</small></a>'}).join(''):'<p>No matches yet. Try: mold, basement, flood, insurance.</p>';});});}
+
+// Dropdowns: click toggle, Escape, outside click
+document.querySelectorAll('.has-drop .navbtn').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();var p=b.parentElement,was=p.classList.contains('open');document.querySelectorAll('.has-drop.open').forEach(function(x){x.classList.remove('open');x.querySelector('.navbtn').setAttribute('aria-expanded','false')});if(!was){p.classList.add('open');b.setAttribute('aria-expanded','true');}});});
+document.addEventListener('click',function(){document.querySelectorAll('.has-drop.open').forEach(function(x){x.classList.remove('open');x.querySelector('.navbtn').setAttribute('aria-expanded','false')});});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){document.querySelectorAll('.has-drop.open').forEach(function(x){x.classList.remove('open');x.querySelector('.navbtn').setAttribute('aria-expanded','false')});}});
+// Mobile accordions
+document.querySelectorAll('.acc-btn').forEach(function(b){b.addEventListener('click',function(){var p=b.parentElement,o=p.classList.toggle('open');b.setAttribute('aria-expanded',o);});});
+// Scroll reveal
+var rvEls=document.querySelectorAll('.section h2,.card,.cat-tile,.stat,.split img,.tool');
+rvEls.forEach(function(el){el.classList.add('rv')});
+if('IntersectionObserver' in window){var ro=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target);}});},{threshold:.12});rvEls.forEach(function(el){ro.observe(el)});}else{rvEls.forEach(function(el){el.classList.add('in')});}
+// Animated counters (real counts only)
+document.querySelectorAll('[data-count]').forEach(function(el){var target=+el.dataset.count;if(!('IntersectionObserver' in window)){el.textContent=target;return;}
+var co=new IntersectionObserver(function(es){if(!es[0].isIntersecting)return;co.disconnect();var start=null;function step(ts){if(!start)start=ts;var p=Math.min(1,(ts-start)/1200);el.textContent=Math.round(target*p);if(p<1)requestAnimationFrame(step);}requestAnimationFrame(step);},{threshold:.4});co.observe(el);});
+// Back to top
+var tt=document.getElementById('toTop');
+if(tt){window.addEventListener('scroll',function(){tt.classList.toggle('show',window.scrollY>600)},{passive:true});tt.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});}
+
 document.querySelectorAll('.has-mega .navbtn').forEach(function(b){b.addEventListener('click',function(){var p=b.parentElement,o=p.classList.toggle('open');b.setAttribute('aria-expanded',o);});});
 var bar=document.getElementById('progress');
 window.addEventListener('scroll',function(){var h=document.documentElement;var p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);if(bar)bar.style.width=(p*100)+'%';},{passive:true});
@@ -156,29 +243,29 @@ if(tocLinks.length&&'IntersectionObserver' in window){var obs=new IntersectionOb
 def articles_in(ci): return [a for a in A if a[1]==ci]
 def build_home():
     featured=A[:3]; latest=A[3:9]; popular=[A[12],A[15],A[24],A[29],A[4],A[20]]
-    cats="".join(f'<article class="cat-tile"><span class="tag">{len(articles_in(i))} guides</span><h3><a href="{cat_url(c)}">{esc(c[1])}</a></h3><p>{esc(c[2])}</p><a href="{cat_url(c)}">Explore category</a></article>' for i,c in enumerate(CATEGORIES))
+    cats="".join(f'<article class="cat-tile"><img src="{cat_photo(c,800)}" alt="Photo for {esc(c[1])}" width="800" height="450" loading="lazy"><span class="tag">{len(articles_in(i))} guides</span><h3><a href="{cat_url(c)}">{esc(c[1])}</a></h3><p>{esc(c[2])}</p><a href="{cat_url(c)}">Explore category</a></article>' for i,c in enumerate(CATEGORIES))
     body=f'''
 <section class="hero"><div class="wrap hero-grid"><div class="reveal"><div class="pills"><span class="pill">Informational Only</span><span class="pill">SEO First</span><span class="pill">AdSense Ready</span><span class="pill">Mobile First</span></div>
 <h1>Understand Water Damage. Protect Your Property.</h1><p>Clear, research based guides to water damage, flooding, mold, moisture, insurance education and home protection. No services for sale, no lead forms, no fake local pages.</p>
 <form class="hero-search" action="/search/" method="get" role="search"><label class="sr" for="hq">Search guides</label><input id="hq" name="q" type="search" placeholder="Search water damage topics..."><button class="primary" type="submit">Search guides</button></form>
 <p><a class="btn ghost" href="/water-damage-fundamentals/">Explore guides</a> <a class="btn" href="/tools/">Try educational tools</a></p></div>
-<img src="/images/home-hero.svg" alt="Illustration of a house inside a water droplet above waves" width="800" height="450"></div></section>
+<img class="hero-photo" src="{px(HERO_PHOTO,1400)}" alt="Flood water surrounding a home" width="1200" height="675" fetchpriority="high"></div></section>
 <section class="section"><div class="wrap"><h2>Popular topics</h2><p class="lead">Start with the questions homeowners ask first: what happened, how serious is it, and what should be documented?</p>
 <div class="grid">{"".join(card(a) for a in popular[:3])}</div></div></section>
 <section class="section alt"><div class="wrap"><h2>Explore our knowledge library</h2><p class="lead">Ten interconnected categories build topical authority from fundamentals to costs, tools and research.</p><div class="grid">{cats}</div></div></section>
-<section class="section"><div class="wrap split"><img src="/images/flood-damage.svg" alt="Illustration representing flood water around a home" width="800" height="450" loading="lazy"><div><span class="tag">Flooding and prevention</span><h2>Flood water is a safety issue first</h2><p>Floodwater can hide hazards and carry contaminants. Our flood guides put official safety guidance first, then explain documentation, drying and prevention at home level.</p><p><a class="btn" href="/flood-damage/">Read flood guides</a></p></div></div></section>
+<section class="section"><div class="wrap split"><img src="{cat_photo(CATEGORIES[2],1000)}" alt="Flood water around homes" width="1000" height="563" loading="lazy"><div><span class="tag">Flooding and prevention</span><h2>Flood water is a safety issue first</h2><p>Floodwater can hide hazards and carry contaminants. Our flood guides put official safety guidance first, then explain documentation, drying and prevention at home level.</p><p><a class="btn" href="/flood-damage/">Read flood guides</a></p></div></div></section>
 <section class="section ice"><div class="wrap"><h2>Featured educational guides</h2><div class="grid">{"".join(card(a) for a in featured)}</div></div></section>
-<section class="section"><div class="wrap split"><div><span class="tag">Mold and moisture</span><h2>Moisture is the factor you can control</h2><p>Mold needs moisture. Learn humidity ranges, condensation patterns and moisture meter reading so you can fix causes instead of chasing stains.</p><p><a class="btn" href="/mold-and-moisture/">Mold and moisture guides</a></p></div><img src="/images/mold-and-moisture.svg" alt="Illustration representing moisture and mold prevention in a home" width="800" height="450" loading="lazy"></div></section>
+<section class="section"><div class="wrap split"><div><span class="tag">Mold and moisture</span><h2>Moisture is the factor you can control</h2><p>Mold needs moisture. Learn humidity ranges, condensation patterns and moisture meter reading so you can fix causes instead of chasing stains.</p><p><a class="btn" href="/mold-and-moisture/">Mold and moisture guides</a></p></div><img src="{cat_photo(CATEGORIES[4],1000)}" alt="Mold growth on a damp interior wall" width="1000" height="563" loading="lazy"></div></section>
 <section class="section alt"><div class="wrap"><h2>Interactive educational tools</h2><p class="lead">Original tools with stated assumptions. They explain complexity and drying factors; they do not quote prices or replace professional assessment.</p>
 <div class="grid">
-<article class="cat-tile"><h3><a href="/tools/cost-estimator/">Cost Educational Estimator</a></h3><p>Rank repair complexity by area, contamination, materials and access.</p></article>
-<article class="cat-tile"><h3><a href="/tools/drying-time-calculator/">Drying Time Calculator</a></h3><p>See how material, depth, humidity and airflow affect drying.</p></article>
-<article class="cat-tile"><h3><a href="/tools/humidity-guide/">Humidity and Moisture Guide</a></h3><p>Interpret relative humidity and condensation risk interactively.</p></article>
-<article class="cat-tile"><h3><a href="/tools/documentation-checklist/">Documentation Checklist</a></h3><p>Checkable, printable record for damage, photos and receipts.</p></article>
+<article class="cat-tile"><img src="{px(TOOL_PHOTOS['cost'],800)}" alt="Photo for this educational tool" width="800" height="450" loading="lazy"><h3><a href="/tools/cost-estimator/">Cost Educational Estimator</a></h3><p>Rank repair complexity by area, contamination, materials and access.</p></article>
+<article class="cat-tile"><img src="{px(TOOL_PHOTOS['drying'],800)}" alt="Photo for this educational tool" width="800" height="450" loading="lazy"><h3><a href="/tools/drying-time-calculator/">Drying Time Calculator</a></h3><p>See how material, depth, humidity and airflow affect drying.</p></article>
+<article class="cat-tile"><img src="{px(TOOL_PHOTOS['humidity'],800)}" alt="Photo for this educational tool" width="800" height="450" loading="lazy"><h3><a href="/tools/humidity-guide/">Humidity and Moisture Guide</a></h3><p>Interpret relative humidity and condensation risk interactively.</p></article>
+<article class="cat-tile"><img src="{px(TOOL_PHOTOS['checklist'],800)}" alt="Photo for this educational tool" width="800" height="450" loading="lazy"><h3><a href="/tools/documentation-checklist/">Documentation Checklist</a></h3><p>Checkable, printable record for damage, photos and receipts.</p></article>
 </div></div></section>
 <section class="section"><div class="wrap"><h2>Latest educational articles</h2><div class="grid">{"".join(card(a) for a in latest)}</div></div></section>
 <section class="section ice"><div class="wrap"><h2>Editorial standards</h2><div class="stats">
-<div class="stat"><strong>{len(A)}</strong>Launch guides</div><div class="stat"><strong>10</strong>Topic categories</div><div class="stat"><strong>200</strong>Topic roadmap</div><div class="stat"><strong>0</strong>Services sold</div></div>
+<div class="stat"><strong data-count="{len(A)}">0</strong>Launch guides</div><div class="stat"><strong data-count="10">0</strong>Topic categories</div><div class="stat"><strong data-count="200">0</strong>Topic roadmap</div><div class="stat"><strong>0</strong>Services sold</div></div>
 <p class="lead" style="margin-top:22px">Every guide names its sources in sentence, labels jurisdiction where insurance or flood rules are discussed, and avoids fabricated experts, statistics and prices. Read our <a href="/editorial-policy/">editorial policy</a>.</p>
 <div class="callout"><h3>Newsletter</h3><p>Reader updates are planned. We do not collect email addresses yet, so there is no signup form and no fake subscription. This section will only launch with a real, consent based system.</p></div>
 </div></section>'''
@@ -192,14 +279,14 @@ def build_categories():
         related=[x for x in A if x[1]!=ci][:3]
         body=f'''<div class="wrap">{cr}</div>
 <section class="hero" style="padding:44px 0"><div class="wrap hero-grid"><div><span class="pill">Category guide</span><h1>{esc(c[1])}</h1><p>{esc(c[2])}</p><p>{len(arts)} launch guides in this category, part of a 200 topic editorial roadmap.</p></div>
-<img src="/images/{c[0]}.svg" alt="Illustration for {esc(c[1])}" width="800" height="450"></div></section>
+<img class="hero-photo" src="{cat_photo(c,1200)}" alt="Photo for {esc(c[1])}" width="1200" height="675" fetchpriority="high"></div></section>
 <section class="section"><div class="wrap"><h2>Start here: featured guide</h2><div class="grid">{card(arts[0]) if arts else ""}</div>
 <h2 style="margin-top:40px">Topics in {esc(c[1])}</h2><div class="split"><div><ul>{subtopics}</ul></div><div class="callout"><h3>How to use this category</h3><p>Read the featured guide first, then follow related links. Each article states sources, key takeaways and common mistakes, and links to tools where measurement or documentation helps.</p><p><a href="/tools/">Open educational tools</a> or <a href="/search/?q={esc(c[1])}">search this topic</a>.</p></div></div>
 <h2 style="margin-top:40px">Latest and popular guides</h2><div class="grid">{"".join(card(a) for a in arts)}</div>
 <h2 style="margin-top:40px">Frequently asked questions</h2>{faq_html}
 <h2 style="margin-top:40px">Related resources</h2><div class="grid">{"".join(card(a) for a in related)}</div>
 </div></section>'''
-        page(cat_url(c),f"{c[1]} Guides | {BRAND}",c[2],body,"Guides",[sch],og_image=f"/images/{c[0]}.svg")
+        page(cat_url(c),f"{c[1]} Guides | {BRAND}",c[2],body,"Guides",[sch],og_image=cat_photo(c,1200))
 def build_articles():
     for idx,a in enumerate(A):
         c=CATEGORIES[a[1]]; src_name,src_url=SOURCES[a[9]]
@@ -214,12 +301,12 @@ def build_articles():
         sec_html="".join(f'<h2 id="{sid}">{esc(t)}</h2>{content}' for sid,t,content in secs)
         faq_html="".join(f'<details class="faq"><summary>{esc(q)}</summary><p>{esc(ans)}</p></details>' for q,ans in a[8])
         faq_schema={"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":ans}} for q,ans in a[8]]}
-        art_schema={"@context":"https://schema.org","@type":"Article","headline":a[2],"description":a[3],"datePublished":DATE,"dateModified":DATE,"author":{"@type":"Organization","name":BRAND+" Editorial Team"},"publisher":{"@type":"Organization","name":BRAND},"image":BASE+f"/images/{a[0]}.svg","mainEntityOfPage":BASE+art_url(a)}
+        art_schema={"@context":"https://schema.org","@type":"Article","headline":a[2],"description":a[3],"datePublished":DATE,"dateModified":DATE,"author":{"@type":"Organization","name":BRAND+" Editorial Team"},"publisher":{"@type":"Organization","name":BRAND},"image":art_photo(a,1200),"mainEntityOfPage":BASE+art_url(a)}
         body=f'''<div class="wrap">{cr}
 <div class="article-layout"><aside class="toc" aria-label="Table of contents"><h3>On this page</h3>{toc}<hr><p class="meta">Category<br><a href="{cat_url(c)}">{esc(c[1])}</a></p></aside>
 <article class="prose"><span class="tag">{esc(c[1])}</span><h1>{esc(a[2])}</h1><p class="lead">{esc(a[3])}</p>
 <p class="meta">By <a href="/authors/">{BRAND} Editorial Team</a> &middot; Published {DATE} &middot; Updated {DATE} &middot; {reading(a)} min read</p>
-<img src="/images/{a[0]}.svg" alt="Illustration for {esc(a[2])}" width="800" height="450">
+<img src="{art_photo(a,1200)}" alt="Photo illustrating {esc(a[2])}" width="1200" height="675" fetchpriority="high">
 {sec_html}
 <!-- Reserved future advertising slot: keep content and ads visually distinct. -->
 <div class="ad-slot" aria-hidden="true">Advertisement space reserved. No ads are shown at launch.</div>
@@ -229,7 +316,7 @@ def build_articles():
 </article></div>
 <section><h2>Related articles</h2><div class="grid">{"".join(card(x) for x in related)}</div></section>
 </div>'''
-        page(art_url(a),f"{a[2]} | {BRAND}",a[3][:155],body,"Guides",[sch,art_schema,faq_schema],og_image=f"/images/{a[0]}.svg")
+        page(art_url(a),f"{a[2]} | {BRAND}",a[3][:155],body,"Guides",[sch,art_schema,faq_schema],og_image=art_photo(a,1200))
 def simple(path,title,desc,body_html,active="Resources"):
     cr,sch=crumbs([("Home","/"),(title.split("|")[0].strip(),None)])
     body=f'<div class="wrap">{cr}<article class="prose" style="margin:18px 0 56px"><h1>{esc(title.split("|")[0].strip())}</h1>{body_html}</article></div>'
@@ -238,15 +325,15 @@ def build_tools():
     cr,sch=crumbs([("Home","/"),("Tools",None)])
     body=f'''<div class="wrap">{cr}<section class="section"><h1>Educational Tools and Calculators</h1><p class="lead">Four original client side tools. Each states assumptions and limitations. None quotes a price, books a service or collects your data.</p>
 <div class="grid">
-<article class="cat-tile"><h3><a href="/tools/cost-estimator/">Water Damage Cost Educational Estimator</a></h3><p>Complexity index from area, contamination, materials and access.</p></article>
-<article class="cat-tile"><h3><a href="/tools/humidity-guide/">Humidity and Moisture Guide</a></h3><p>Interpret relative humidity, temperature and condensation risk.</p></article>
-<article class="cat-tile"><h3><a href="/tools/drying-time-calculator/">Drying Time Educational Calculator</a></h3><p>Factor based drying range, not an exact prediction.</p></article>
-<article class="cat-tile"><h3><a href="/tools/documentation-checklist/">Documentation Checklist</a></h3><p>Checkable, printable and copyable damage record.</p></article>
+<article class="cat-tile"><img src="{px(TOOL_PHOTOS['cost'],800)}" alt="Photo for this educational tool" width="800" height="450" loading="lazy"><h3><a href="/tools/cost-estimator/">Water Damage Cost Educational Estimator</a></h3><p>Complexity index from area, contamination, materials and access.</p></article>
+<article class="cat-tile"><img src="{px(TOOL_PHOTOS['humidity'],800)}" alt="Photo for this educational tool" width="800" height="450" loading="lazy"><h3><a href="/tools/humidity-guide/">Humidity and Moisture Guide</a></h3><p>Interpret relative humidity, temperature and condensation risk.</p></article>
+<article class="cat-tile"><img src="{px(TOOL_PHOTOS['drying'],800)}" alt="Photo for this educational tool" width="800" height="450" loading="lazy"><h3><a href="/tools/drying-time-calculator/">Drying Time Educational Calculator</a></h3><p>Factor based drying range, not an exact prediction.</p></article>
+<article class="cat-tile"><img src="{px(TOOL_PHOTOS['checklist'],800)}" alt="Photo for this educational tool" width="800" height="450" loading="lazy"><h3><a href="/tools/documentation-checklist/">Documentation Checklist</a></h3><p>Checkable, printable and copyable damage record.</p></article>
 </div></section></div>'''
     page("/tools/",f"Educational Tools | {BRAND}","Cost complexity estimator, humidity guide, drying time calculator and documentation checklist with stated assumptions.",body,"Tools",[sch])
     # cost
     body='''<div class="wrap"><nav class="crumbs"><ol><li><a href="/">Home</a></li><li><a href="/tools/">Tools</a></li><li>Cost Estimator</li></ol></nav>
-<section class="section"><div class="tool"><h1>Water Damage Cost Educational Estimator</h1>
+<section class="section"><div class="tool"><img class="tool-photo" src="https://images.pexels.com/photos/12955837/pexels-photo-12955837.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Home documents and keys on a desk" width="1200" height="500" fetchpriority="high"><h1>Water Damage Cost Educational Estimator</h1>
 <p class="lead">This tool ranks repair complexity on a 0 to 100 index. It deliberately does not invent dollar averages: local labor, materials and scope decide real prices.</p>
 <label for="area">Affected area (square feet)</label><input id="area" type="number" min="1" value="200">
 <label for="cont">Water category</label><select id="cont"><option value="0">Clean supply water</option><option value="18">Gray water (appliance)</option><option value="38">Black water (sewage or flood)</option></select>
@@ -266,7 +353,7 @@ document.getElementById('costResult').innerHTML='<strong class="big">'+score+' /
 </script>'''
     page("/tools/cost-estimator/",f"Cost Educational Estimator | {BRAND}","Educational water damage cost complexity index with stated assumptions and no invented dollar averages.",body,"Tools")
     body='''<div class="wrap"><nav class="crumbs"><ol><li><a href="/">Home</a></li><li><a href="/tools/">Tools</a></li><li>Humidity Guide</li></ol></nav>
-<section class="section"><div class="tool"><h1>Humidity and Moisture Guide</h1>
+<section class="section"><div class="tool"><img class="tool-photo" src="https://images.pexels.com/photos/9547840/pexels-photo-9547840.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Measuring indoor humidity and moisture" width="1200" height="500" fetchpriority="high"><h1>Humidity and Moisture Guide</h1>
 <p class="lead">Enter indoor relative humidity and temperature to interpret comfort, condensation and mold risk. Educational guidance only.</p>
 <label for="rh">Relative humidity (%)</label><input id="rh" type="range" min="10" max="90" value="45"><p><strong id="rhVal">45%</strong></p>
 <label for="temp">Indoor temperature (Fahrenheit)</label><input id="temp" type="number" value="70">
@@ -282,7 +369,7 @@ document.getElementById('rh').addEventListener('input',hum);document.getElementB
 </script>'''
     page("/tools/humidity-guide/",f"Humidity and Moisture Guide | {BRAND}","Interactive relative humidity and dew point guide with condensation and mold risk interpretation.",body,"Tools")
     body='''<div class="wrap"><nav class="crumbs"><ol><li><a href="/">Home</a></li><li><a href="/tools/">Tools</a></li><li>Drying Time Calculator</li></ol></nav>
-<section class="section"><div class="tool"><h1>Drying Time Educational Calculator</h1>
+<section class="section"><div class="tool"><img class="tool-photo" src="https://images.pexels.com/photos/7513188/pexels-photo-7513188.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Cleaning and drying a wet floor" width="1200" height="500" fetchpriority="high"><h1>Drying Time Educational Calculator</h1>
 <p class="lead">A factor based range, not an exact prediction. Real drying is verified by moisture readings against a dry reference.</p>
 <label for="dmat">Material</label><select id="dmat"><option value="2">Drywall and insulation, opened cavity</option><option value="4">Wood framing or hardwood</option><option value="5">Layered flooring or cabinets</option><option value="1">Concrete surface moisture</option></select>
 <label for="depth">Wet depth</label><select id="depth"><option value="0">Surface damp</option><option value="2">Saturated</option><option value="4">Standing water for many hours</option></select>
@@ -302,7 +389,7 @@ document.getElementById('dryResult').innerHTML='<strong class="big">'+lo+' to '+
     items=["Photograph the water source and shutoff position","Photograph each affected room, wide and close views","Record date and time first noticed, and likely cause","List damaged items with approximate age and condition","Record moisture readings with locations and dates","Save receipts for emergency materials and services","Keep insurer, landlord and contractor communications","Photograph high water marks before cleaning","Note mitigation steps taken and when","Store copies outside the damaged area"]
     checks="".join(f'<label class="check-item"><input type="checkbox" class="chk"><span>{esc(i)}</span></label>' for i in items)
     body=f'''<div class="wrap"><nav class="crumbs"><ol><li><a href="/">Home</a></li><li><a href="/tools/">Tools</a></li><li>Documentation Checklist</li></ol></nav>
-<section class="section"><div class="tool"><h1>Water Damage Documentation Checklist</h1>
+<section class="section"><div class="tool"><img class="tool-photo" src="https://images.pexels.com/photos/29568695/pexels-photo-29568695.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Home paperwork ready for documentation" width="1200" height="500" fetchpriority="high"><h1>Water Damage Documentation Checklist</h1>
 <p class="lead">Check items off, then print or copy your record. Nothing is uploaded or stored by this site.</p>{checks}
 <p style="margin-top:20px"><button class="primary" id="copyBtn" type="button">Copy checklist</button> <button class="btn ghost" onclick="window.print()" type="button">Print checklist</button></p>
 <div class="result" id="copyResult" aria-live="polite">Progress: 0 of {len(items)} complete.</div>
@@ -378,7 +465,7 @@ def build_search_sitemap_404():
 var params=new URLSearchParams(location.search),q=(params.get('q')||'').toLowerCase(),cat='';
 document.getElementById('sq').value=params.get('q')||'';
 function render(data){{var m=data.filter(function(x){{return (!cat||x.category===cat)&&(!q||(x.title+' '+x.category+' '+x.desc).toLowerCase().indexOf(q)>-1)}});
-document.getElementById('results').innerHTML=m.length?m.map(function(x){{return '<article class="card"><div class="card-body"><span class="tag">'+x.category+'</span><h3><a href="'+x.url+'">'+x.title+'</a></h3><p>'+x.desc+'</p></div></article>'}}).join(''):'<p>No guides match. Try: mold, basement, flood, insurance.</p>';}}
+document.getElementById('results').innerHTML=m.length?m.map(function(x){{return '<article class="card">'+(x.img?'<a href="'+x.url+'"><img src="'+x.img+'" alt="" width="800" height="450" loading="lazy"></a>':'')+'<div class="card-body"><span class="tag">'+x.category+'</span><h3><a href="'+x.url+'">'+x.title+'</a></h3><p>'+x.desc+'</p></div></article>'}}).join(''):'<p>No guides match. Try: mold, basement, flood, insurance.</p>';}}
 fetch('/assets/search-index.json').then(function(r){{return r.json()}}).then(function(data){{window._idx=data;render(data);
 document.querySelectorAll('#catFilters button').forEach(function(b){{b.addEventListener('click',function(){{document.querySelectorAll('#catFilters button').forEach(function(x){{x.classList.remove('on')}});b.classList.add('on');cat=b.dataset.cat;render(data);}})}});}});
 </script>'''
@@ -395,8 +482,8 @@ def build_assets():
     write("images/home-hero.svg",hero_svg("Water Damage Knowledge Hub","#087EAA",3))
     for i,c in enumerate(CATEGORIES): write(f"images/{c[0]}.svg",hero_svg(c[1],c[4],i+5))
     for i,a in enumerate(A): write(f"images/{a[0]}.svg",hero_svg(a[2],CATEGORIES[a[1]][4],i+11))
-    idx=[{"title":a[2],"category":CATEGORIES[a[1]][1],"desc":a[3],"url":art_url(a)} for a in A]
-    idx+=[{"title":c[1],"category":"Category","desc":c[2],"url":cat_url(c)} for c in CATEGORIES]
+    idx=[{"title":a[2],"category":CATEGORIES[a[1]][1],"desc":a[3],"url":art_url(a),"img":art_photo(a,800)} for a in A]
+    idx+=[{"title":c[1],"category":"Category","desc":c[2],"url":cat_url(c),"img":cat_photo(c,800)} for c in CATEGORIES]
     idx+=[{"title":"Cost Educational Estimator","category":"Tools","desc":"Complexity index tool","url":"/tools/cost-estimator/"},{"title":"Humidity and Moisture Guide","category":"Tools","desc":"Relative humidity and dew point tool","url":"/tools/humidity-guide/"},{"title":"Drying Time Calculator","category":"Tools","desc":"Educational drying range tool","url":"/tools/drying-time-calculator/"},{"title":"Documentation Checklist","category":"Tools","desc":"Checkable damage record","url":"/tools/documentation-checklist/"}]
     write("assets/search-index.json",json.dumps(idx,indent=1))
     write("manifest.webmanifest",json.dumps({"name":BRAND,"short_name":"Water Damage Hub","start_url":"/","display":"standalone","background_color":"#F7F9FC","theme_color":"#103B5C","icons":[{"src":"/images/logo.svg","sizes":"any","type":"image/svg+xml"}]},indent=1))
@@ -411,7 +498,7 @@ def build_sitemaps():
     urls="".join(f"<url><loc>{BASE}{p}</loc><lastmod>{DATE}</lastmod></url>" for p,t,d in pages)
     write("sitemap.xml",f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>')
     imgs=""
-    for a in A: imgs+=f"<url><loc>{BASE}{art_url(a)}</loc><image:image><image:loc>{BASE}/images/{a[0]}.svg</image:loc><image:title>{esc(a[2])}</image:title></image:image></url>"
+    for a in A: imgs+=f"<url><loc>{BASE}{art_url(a)}</loc><image:image><image:loc>{art_photo(a,1200)}</image:loc><image:title>{esc(a[2])}</image:title></image:image></url>"
     write("image-sitemap.xml",f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">{imgs}</urlset>')
 def build_docs():
     write("docs/PRD.md",f"""# Water Damage Knowledge Hub PRD (faithful summary)
