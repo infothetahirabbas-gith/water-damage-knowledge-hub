@@ -259,6 +259,76 @@
   "img": "https://images.pexels.com/photos/6282114/pexels-photo-6282114.jpeg?auto=compress&cs=tinysrgb&w=800"
  },
  {
+  "title": "Hydrostatic Pressure Explained: Why Water Pushes Through Foundation Walls",
+  "category": "Water Damage Fundamentals",
+  "desc": "Hydrostatic pressure is the push of water standing in soil against a basement wall or under a floor slab. It grows with depth, and drainage lowers it while coatings only block it.",
+  "url": "/water-damage-fundamentals/hydrostatic-pressure-foundation-walls-explained/",
+  "img": "/images/hydrostatic-pressure-foundation-walls-explained.svg"
+ },
+ {
+  "title": "Sewer Backup in a Home: Causes, Safety and Cleanup Basics",
+  "category": "Causes and Types",
+  "desc": "A sewer backup is wastewater flowing back into a home through the lowest drain. Treat it as a health hazard: stop using water, keep people and pets away, and document the damage.",
+  "url": "/causes-and-types/sewer-backup-home-causes-safety-cleanup/",
+  "img": "/images/sewer-backup-home-causes-safety-cleanup.svg"
+ },
+ {
+  "title": "FEMA Flood Zones and Flood Maps in the United States, Explained",
+  "category": "Flood Damage",
+  "desc": "A FEMA flood zone is a risk label on an official flood map. Zones starting with A or V sit in the Special Flood Hazard Area, the land with a 1 percent annual chance of flooding.",
+  "url": "/flood-damage/fema-flood-zones-and-flood-maps-us/",
+  "img": "/images/fema-flood-zones-and-flood-maps-us.svg"
+ },
+ {
+  "title": "Efflorescence on Basement Walls: What the White Powder Means",
+  "category": "Basement Water Damage",
+  "desc": "Efflorescence is mineral salt left on concrete, block or brick after water moves through it and evaporates. The powder itself is mostly cosmetic. The moisture behind it is the real message.",
+  "url": "/basement-water-damage/efflorescence-basement-walls-white-powder/",
+  "img": "/images/efflorescence-basement-walls-white-powder.svg"
+ },
+ {
+  "title": "Mold Testing: What Tests Can and Cannot Tell You",
+  "category": "Mold and Moisture",
+  "desc": "If you can see mold, United States EPA guidance says sampling is usually unnecessary. There is no federal mold limit, so no test result comes with a pass mark.",
+  "url": "/mold-and-moisture/mold-testing-limits-epa-guidance/",
+  "img": "/images/mold-testing-limits-epa-guidance.svg"
+ },
+ {
+  "title": "Automatic Water Shutoff Valves and Leak Sensors: A Home Guide",
+  "category": "Prevention and Maintenance",
+  "desc": "A leak sensor warns you about water where it sits. An automatic shutoff valve goes further and closes the water supply. The right choice depends on where leaks could start and whether anyone is home.",
+  "url": "/prevention-and-maintenance/automatic-water-shutoff-valves-leak-sensors/",
+  "img": "/images/automatic-water-shutoff-valves-leak-sensors.svg"
+ },
+ {
+  "title": "Sewer Backup Coverage in the United States: The Endorsement Explained",
+  "category": "Insurance Education",
+  "desc": "Standard United States homeowners policies usually exclude sewer and drain backup. A water backup endorsement adds that coverage back, up to its own limit and deductible.",
+  "url": "/insurance-education/sewer-backup-coverage-endorsement-us/",
+  "img": "/images/sewer-backup-coverage-endorsement-us.svg"
+ },
+ {
+  "title": "Carpet and Pad After Water Damage: Dry, Clean or Replace?",
+  "category": "Repair and Restoration Education",
+  "desc": "Clean-water carpet can often be saved if drying starts fast. The pad underneath usually cannot. Carpet touched by sewage or floodwater should be removed, not cleaned.",
+  "url": "/repair-and-restoration-education/carpet-and-pad-after-water-damage/",
+  "img": "/images/carpet-and-pad-after-water-damage.svg"
+ },
+ {
+  "title": "Mold Remediation Cost Factors: Reading the Scope, Not a Guess",
+  "category": "Water Damage Costs",
+  "desc": "Mold remediation price follows scope: area, access, materials removed, containment, and what is excluded. This guide explains the drivers without invented averages.",
+  "url": "/water-damage-costs/mold-remediation-cost-factors-scope/",
+  "img": "/images/mold-remediation-cost-factors-scope.svg"
+ },
+ {
+  "title": "Thermal Cameras for Finding Moisture: Uses and Hard Limits",
+  "category": "Tools and Research",
+  "desc": "A thermal camera reads surface temperature, not water. It cannot see through walls. A cool pattern is a lead to check with a moisture meter, never a verdict by itself.",
+  "url": "/tools-and-research/thermal-cameras-finding-moisture-limits/",
+  "img": "/images/thermal-cameras-finding-moisture-limits.svg"
+ },
+ {
   "title": "Water Damage Fundamentals",
   "category": "Category",
   "desc": "Core concepts, categories of water, timelines and how buildings respond to unwanted water.",

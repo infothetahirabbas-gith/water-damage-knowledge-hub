@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 import os, json, html, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from data import CATEGORIES, A, SOURCES
+from data import CATEGORIES, A as _A, SOURCES
+from articles_20270101 import NEW_A, RICH
+A = _A + NEW_A
 ROOT=os.path.dirname(os.path.abspath(__file__))
 BASE=os.environ.get("SITE_BASE","https://water-damage-knowledge-hub.vercel.app").rstrip("/")
 BRAND="Water Damage Knowledge Hub"
@@ -27,7 +29,9 @@ HERO_PHOTO=28447776
 CAT_PHOTOS={"water-damage-fundamentals":6346148,"causes-and-types":17180355,"flood-damage":28447764,"basement-water-damage":35493895,"mold-and-moisture":94927,"prevention-and-maintenance":462358,"insurance-education":7734574,"repair-and-restoration-education":4389919,"water-damage-costs":6963017,"tools-and-research":7969726}
 ART_PHOTOS={"what-is-water-damage":31724660,"categories-of-water-clean-gray-black":4118547,"how-water-moves-through-a-home":1146568,"water-damage-timeline-hours-to-weeks":4305939,"burst-pipe-causes-and-first-steps":14845870,"hidden-leaks-signs-and-detection":36787115,"roof-leaks-and-ceiling-stains":5479840,"appliance-leaks-washers-water-heaters":10344208,"flash-flood-safety-and-damage":28447757,"river-and-coastal-flooding-basics":19262890,"storm-damage-rain-wind-and-water-intrusion":1123445,"flood-prevention-home-level-measures":41678591,"why-basements-flood":10847199,"sump-pumps-how-they-work":35539079,"foundation-cracks-and-seepage":13023755,"mold-basics-what-it-needs-to-grow":989941,"indoor-humidity-ideal-ranges":37637713,"moisture-meters-how-to-read-them":17621449,"condensation-causes-and-fixes":20533217,"seasonal-home-water-checklist":12365878,"leak-prevention-under-sinks-and-baths":5710334,"pipe-protection-freezing-weather":35915028,"gutters-downspouts-and-grading":13307118,"homeowners-insurance-water-damage-us":7734569,"flood-insurance-basics-us":28447770,"documenting-a-water-damage-claim":8441817,"water-damage-deductibles-and-limits":7680696,"water-extraction-education":6196567,"structural-drying-science":37564032,"drying-drywall-wood-and-floors":8082310,"when-materials-must-be-removed":3964604,"what-drives-water-damage-repair-cost":8068819,"reading-a-restoration-estimate":6282115,"cost-estimator-assumptions-guide":9572391,"how-to-use-a-hygrometer":6626988,"reading-research-and-standards":8278870,"water-damage-documentation-checklist-guide":6282114}
 TOOL_PHOTOS={"cost":12955837,"humidity":9547840,"drying":7513188,"checklist":29568695}
-def art_photo(a,w=1200): return px(ART_PHOTOS.get(a[0],HERO_PHOTO),w)
+def art_photo(a,w=1200):
+    if a[0] in RICH: return f"/images/{a[0]}.svg"
+    return px(ART_PHOTOS.get(a[0],HERO_PHOTO),w)
 def cat_photo(c,w=1200): return px(CAT_PHOTOS.get(c[0],HERO_PHOTO),w)
 NAV=[("Home","/"),("Water Damage","/water-damage-fundamentals/"),("Flooding","/flood-damage/"),("Mold","/mold-and-moisture/"),("Insurance","/insurance-education/"),("Guides","/causes-and-types/"),("Tools","/tools/"),("Resources","/roadmap/")]
 def drop_items():
@@ -97,8 +101,11 @@ def crumbs(items):
     return f'<nav class="crumbs" aria-label="Breadcrumb"><ol>{lis}</ol></nav>',schema
 def card(a):
     c=CATEGORIES[a[1]]
-    return f'''<article class="card"><a href="{art_url(a)}"><img src="{art_photo(a,800)}" alt="Photo illustrating {esc(a[2])}" width="800" height="450" loading="lazy"></a><div class="card-body"><span class="tag">{esc(c[1])}</span><h3><a href="{art_url(a)}">{esc(a[2])}</a></h3><p>{esc(a[3][:150])}...</p><span class="meta">Updated {DATE} &middot; {reading(a)} min read</span></div></article>'''
+    return f'''<article class="card"><a href="{art_url(a)}"><img src="{art_photo(a,800)}" alt="{esc(RICH[a[0]]['alt']) if a[0] in RICH else 'Photo illustrating '+esc(a[2])}" width="800" height="450" loading="lazy"></a><div class="card-body"><span class="tag">{esc(c[1])}</span><h3><a href="{art_url(a)}">{esc(a[2])}</a></h3><p>{esc(a[3][:150])}...</p><span class="meta">Updated {DATE} &middot; {reading(a)} min read</span></div></article>'''
 def reading(a):
+    if a[0] in RICH:
+        r=RICH[a[0]]; txt=re.sub("<[^>]+>"," "," ".join(x[2] for x in r["sections"])+r["quick"])
+        return max(4,round(len(txt.split())/180))
     words=len(" ".join([a[3],a[4]]+a[5]+a[6]+a[7]).split())+420
     return max(4,round(words/180))
 CSS=r'''
@@ -160,6 +167,10 @@ table{width:100%;border-collapse:collapse;background:#fff}th,td{border:1px solid
 @media(max-width:1023px){.main-nav{display:none}.burger{display:block}.header-actions{margin-left:auto}.hero-grid,.split{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}.foot-grid{grid-template-columns:1fr 1fr}.article-layout{grid-template-columns:1fr}.toc{position:static}}
 @media(max-width:640px){.grid,.grid2,.stats{grid-template-columns:1fr}.hero{padding:40px 0}.hero-search,.searchbar form{flex-direction:column}.foot-grid{grid-template-columns:1fr}.brand strong{font-size:1rem}.section{padding:38px 0}}
 
+.quick-answer{background:var(--ice);border-left:5px solid var(--ocean);border-radius:12px;padding:18px 20px;margin:20px 0}.quick-answer h2{margin-top:0;font-size:1.25rem}
+.glance{margin:20px 0}.glance th{width:34%}
+details.toc-drop{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:18px 0}details.toc-drop summary{cursor:pointer;font-weight:700;color:var(--navy);list-style:none;display:flex;justify-content:space-between;gap:12px}details.toc-drop summary:after{content:"\25BE";color:var(--ocean);transition:transform .25s}details.toc-drop[open] summary:after{transform:rotate(180deg)}details.toc-drop a{display:block;padding:6px 0;color:var(--slate)}
+.prose h2[id]{scroll-margin-top:120px}.checked-line{font-size:.88rem;color:var(--mut);border-top:1px solid var(--line);padding-top:12px;margin-top:26px}
 /* Perfection upgrade: dropdowns, photos, animation */
 .main-nav{gap:2px}.navbtn .chev{display:inline-block;transition:transform .25s;font-size:.75em}
 .has-drop{position:relative}
@@ -242,7 +253,7 @@ if(tocLinks.length&&'IntersectionObserver' in window){var obs=new IntersectionOb
 '''
 def articles_in(ci): return [a for a in A if a[1]==ci]
 def build_home():
-    featured=A[:3]; latest=A[3:9]; popular=[A[12],A[15],A[24],A[29],A[4],A[20]]
+    featured=A[:3]; latest=list(reversed(A[-6:])); popular=[A[12],A[15],A[24],A[29],A[4],A[20]]
     cats="".join(f'<article class="cat-tile"><img src="{cat_photo(c,800)}" alt="Photo for {esc(c[1])}" width="800" height="450" loading="lazy"><span class="tag">{len(articles_in(i))} guides</span><h3><a href="{cat_url(c)}">{esc(c[1])}</a></h3><p>{esc(c[2])}</p><a href="{cat_url(c)}">Explore category</a></article>' for i,c in enumerate(CATEGORIES))
     body=f'''
 <section class="hero"><div class="wrap hero-grid"><div class="reveal"><div class="pills"><span class="pill">Informational Only</span><span class="pill">SEO First</span><span class="pill">AdSense Ready</span><span class="pill">Mobile First</span></div>
@@ -287,8 +298,56 @@ def build_categories():
 <h2 style="margin-top:40px">Related resources</h2><div class="grid">{"".join(card(a) for a in related)}</div>
 </div></section>'''
         page(cat_url(c),f"{c[1]} Guides | {BRAND}",c[2],body,"Guides",[sch],og_image=cat_photo(c,1200))
+
+def topic_art(slug,title,color):
+    scenes={
+ "hydrostatic-pressure-foundation-walls-explained":'<rect x="430" y="90" width="70" height="280" fill="#d9e6ee"/><rect x="430" y="370" width="300" height="34" fill="#d9e6ee"/><path d="M120 150h250M120 230h250M120 310h250" stroke="#39B9D5" stroke-width="16" stroke-linecap="round"/><path d="M370 150l34 0-16-14M370 230l34 0-16-14M370 310l34 0-16-14" stroke="#fff" stroke-width="8" fill="none"/><path d="M560 400V300M640 400V300" stroke="#39B9D5" stroke-width="14" stroke-linecap="round"/>',
+ "sewer-backup-home-causes-safety-cleanup":'<ellipse cx="400" cy="330" rx="190" ry="46" fill="#0b6e99"/><ellipse cx="400" cy="330" rx="120" ry="28" fill="#103B5C"/><path d="M330 330c0-90 140-90 140 0" fill="none" stroke="#39B9D5" stroke-width="20" stroke-linecap="round"/><circle cx="360" cy="210" r="16" fill="#EAF5F9"/><circle cx="430" cy="180" r="12" fill="#EAF5F9"/><circle cx="400" cy="140" r="9" fill="#EAF5F9"/><path d="M250 330h300M280 316v28M340 308v44M400 304v52M460 308v44M520 316v28" stroke="#9db4c4" stroke-width="7"/>',
+ "fema-flood-zones-and-flood-maps-us":'<path d="M0 300C160 240 240 360 400 300S640 240 800 310V450H0Z" fill="#0b6e99"/><path d="M0 350C180 300 300 400 470 350S680 300 800 360V450H0Z" fill="#39B9D5" opacity=".75"/><rect x="90" y="90" width="150" height="110" rx="10" fill="#e4572e" opacity=".9"/><rect x="260" y="90" width="150" height="110" rx="10" fill="#f2a541" opacity=".95"/><rect x="430" y="90" width="150" height="110" rx="10" fill="#7fb069"/><path d="M520 250l26 44h-52Z" fill="#fff"/><circle cx="520" cy="238" r="14" fill="#fff"/>',
+ "efflorescence-basement-walls-white-powder":'<rect x="180" y="60" width="440" height="340" fill="#8fa6b5"/><path d="M180 145h440M180 230h440M180 315h440M330 60v85M480 60v85M255 145v85M405 145v85M555 145v85M330 230v85M480 230v85M255 315v85M405 315v85M555 315v85" stroke="#6d8595" stroke-width="6"/><path d="M240 380c30-120 90-70 120-170 60 40 40 110 110 130 50 14 90-30 110 40Z" fill="#fff" opacity=".92"/><circle cx="300" cy="330" r="10" fill="#fff"/><circle cx="470" cy="290" r="8" fill="#fff"/>',
+ "mold-testing-limits-epa-guidance":'<circle cx="360" cy="240" r="150" fill="#EAF5F9"/><circle cx="360" cy="240" r="150" fill="none" stroke="#39B9D5" stroke-width="10"/><circle cx="300" cy="200" r="34" fill="#2e6f5e"/><circle cx="420" cy="270" r="44" fill="#1a7f7a"/><circle cx="350" cy="310" r="22" fill="#103B5C"/><circle cx="450" cy="180" r="18" fill="#7fb069"/><circle cx="620" cy="180" r="72" fill="none" stroke="#fff" stroke-width="16"/><path d="M672 232l70 84" stroke="#fff" stroke-width="20" stroke-linecap="round"/>',
+ "automatic-water-shutoff-valves-leak-sensors":'<path d="M80 240h640" stroke="#9db4c4" stroke-width="44" stroke-linecap="round"/><rect x="350" y="170" width="110" height="140" rx="16" fill="#087EAA"/><circle cx="405" cy="140" r="52" fill="none" stroke="#EAF5F9" stroke-width="14"/><path d="M405 88v104M353 140h104" stroke="#EAF5F9" stroke-width="10"/><ellipse cx="620" cy="360" rx="86" ry="26" fill="#103B5C"/><circle cx="620" cy="350" r="12" fill="#39B9D5"/><path d="M620 320c-18-26 18-26 0-52" fill="none" stroke="#39B9D5" stroke-width="9" stroke-linecap="round"/>',
+ "sewer-backup-coverage-endorsement-us":'<rect x="250" y="60" width="300" height="340" rx="14" fill="#fff"/><path d="M300 130h200M300 180h200M300 230h140" stroke="#9db4c4" stroke-width="14" stroke-linecap="round"/><path d="M400 270l70 26v54c0 44-30 70-70 86-40-16-70-42-70-86v-54Z" fill="#087EAA"/><path d="M368 352l24 24 44-48" stroke="#fff" stroke-width="14" fill="none" stroke-linecap="round"/><ellipse cx="640" cy="380" rx="90" ry="22" fill="#0b6e99"/>',
+ "carpet-and-pad-after-water-damage":'<path d="M110 170h580l-40 60H150Z" fill="#7fb069"/><path d="M150 240h500l-34 54H184Z" fill="#f2a541"/><path d="M184 304h432l-30 52H214Z" fill="#8a5a3b"/><path d="M240 150c14 26-14 26 0 52M400 140c14 26-14 26 0 52M560 150c14 26-14 26 0 52" fill="none" stroke="#39B9D5" stroke-width="11" stroke-linecap="round"/>',
+ "mold-remediation-cost-factors-scope":'<rect x="170" y="80" width="460" height="300" fill="#EAF5F9" opacity=".92"/><path d="M170 80l460 300M630 80L170 380" stroke="#39B9D5" stroke-width="5" opacity=".6"/><rect x="230" y="300" width="70" height="80" fill="#087EAA"/><rect x="330" y="250" width="70" height="130" fill="#0b6e99"/><rect x="430" y="190" width="70" height="190" fill="#103B5C"/><circle cx="560" cy="150" r="34" fill="#2e6f5e"/><circle cx="600" cy="190" r="24" fill="#1a7f7a"/>',
+ "thermal-cameras-finding-moisture-limits":'<rect x="430" y="70" width="300" height="320" fill="#103B5C"/><ellipse cx="580" cy="230" rx="95" ry="120" fill="#e4572e"/><ellipse cx="580" cy="230" rx="62" ry="84" fill="#f2a541"/><ellipse cx="580" cy="230" rx="32" ry="48" fill="#39B9D5"/><rect x="120" y="170" width="190" height="130" rx="20" fill="#253447"/><circle cx="215" cy="235" r="42" fill="#0b6e99"/><circle cx="215" cy="235" r="20" fill="#EAF5F9"/><path d="M310 205l120-40M310 265l120 40" stroke="#39B9D5" stroke-width="7" stroke-dasharray="14 12"/>',
+    }
+    scene=scenes.get(slug,"")
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="{esc(title)} illustration"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#103B5C"/><stop offset="1" stop-color="{color}"/></linearGradient></defs><rect width="800" height="450" fill="url(#g)"/>{scene}</svg>'''
+
+def build_rich_article(a,idx):
+    c=CATEGORIES[a[1]]; r=RICH[a[0]]
+    cr,sch=crumbs([("Home","/"),(c[1],cat_url(c)),(a[2],None)])
+    related=[x for x in articles_in(a[1]) if x[0]!=a[0]][:2]+[A[(idx+7)%len(A)]]
+    secs=r["sections"]
+    toc="".join(f'<a href="#{sid}">{esc(t)}</a>' for sid,t,_ in secs)+'<a href="#key-takeaways">Key takeaways</a><a href="#faq">Frequently asked questions</a>'
+    glance="".join(f"<tr><th scope=\"row\">{esc(k)}</th><td>{esc(v)}</td></tr>" for k,v in r["glance"])
+    sec_html="".join(f'<h2 id="{sid}">{esc(t)}</h2>{content}' for sid,t,content in secs)
+    faq_html="".join(f'<details class="faq"><summary>{esc(q)}</summary><p>{esc(ans)}</p></details>' for q,ans in a[8])
+    faq_schema={"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":ans}} for q,ans in a[8]]}
+    art_schema={"@context":"https://schema.org","@type":"Article","headline":a[2],"description":r["meta"],"datePublished":DATE,"dateModified":DATE,"author":{"@type":"Organization","name":BRAND+" Editorial Team"},"publisher":{"@type":"Organization","name":BRAND},"image":BASE+art_photo(a,1200),"mainEntityOfPage":BASE+art_url(a)}
+    src_links="; ".join(f'<a href="{u}" rel="noopener" target="_blank">{esc(n)}</a>' for n,u in r["sources"])
+    body=f'''<div class="wrap">{cr}
+<article class="prose" style="margin:18px 0 40px"><span class="tag">{esc(c[1])}</span><h1>{esc(a[2])}</h1><p class="lead">{esc(a[3])}</p>
+<p class="meta">By <a href="/authors/">{BRAND} Editorial Team</a> &middot; Published {DATE} &middot; Updated {DATE} &middot; {reading(a)} min read &middot; United States focus</p>
+<img src="{art_photo(a,1200)}" alt="{esc(r["alt"])}" width="1200" height="675" fetchpriority="high">
+<div class="quick-answer"><h2>Quick answer</h2><p>{esc(r["quick"])}</p></div>
+<h2>At a glance</h2><div class="table-wrap glance"><table><tbody>{glance}</tbody></table></div>
+<details class="toc-drop"><summary>Table of Contents</summary><nav aria-label="Table of contents">{toc}</nav></details>
+{sec_html}
+<div class="ad-slot" aria-hidden="true">Advertisement space reserved. No ads are shown at launch.</div>
+<h2 id="key-takeaways">Key takeaways</h2><div class="callout"><ul>{"".join(f"<li>{esc(t)}</li>" for t in r["takeaways"])}</ul></div>
+<h2 id="faq">Frequently asked questions</h2>{faq_html}
+<p class="checked-line">Checked against {src_links} on {DATE}. Educational information only, not professional, medical, legal or insurance advice. See our <a href="/editorial-policy/">editorial policy</a> and <a href="/sources-and-references/">all sources</a>.</p>
+</article>
+<section><h2>Related articles</h2><div class="grid">{"".join(card(x) for x in related)}</div></section>
+</div>'''
+    page(art_url(a),r["meta_title"],r["meta"],body,"Guides",[sch,art_schema,faq_schema],og_image=BASE+art_photo(a,1200))
+
 def build_articles():
     for idx,a in enumerate(A):
+        if a[0] in RICH:
+            build_rich_article(a,idx); continue
         c=CATEGORIES[a[1]]; src_name,src_url=SOURCES[a[9]]
         cr,sch=crumbs([("Home","/"),(c[1],cat_url(c)),(a[2],None)])
         related=[x for x in articles_in(a[1]) if x[0]!=a[0]][:2]+[A[(idx+7)%len(A)]]
@@ -481,7 +540,7 @@ def build_assets():
     write("favicon.svg",f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">{LOGO.split(">",1)[1]}')
     write("images/home-hero.svg",hero_svg("Water Damage Knowledge Hub","#087EAA",3))
     for i,c in enumerate(CATEGORIES): write(f"images/{c[0]}.svg",hero_svg(c[1],c[4],i+5))
-    for i,a in enumerate(A): write(f"images/{a[0]}.svg",hero_svg(a[2],CATEGORIES[a[1]][4],i+11))
+    for i,a in enumerate(A): write(f"images/{a[0]}.svg",topic_art(a[0],a[2],CATEGORIES[a[1]][4]) if a[0] in RICH else hero_svg(a[2],CATEGORIES[a[1]][4],i+11))
     idx=[{"title":a[2],"category":CATEGORIES[a[1]][1],"desc":a[3],"url":art_url(a),"img":art_photo(a,800)} for a in A]
     idx+=[{"title":c[1],"category":"Category","desc":c[2],"url":cat_url(c),"img":cat_photo(c,800)} for c in CATEGORIES]
     idx+=[{"title":"Cost Educational Estimator","category":"Tools","desc":"Complexity index tool","url":"/tools/cost-estimator/"},{"title":"Humidity and Moisture Guide","category":"Tools","desc":"Relative humidity and dew point tool","url":"/tools/humidity-guide/"},{"title":"Drying Time Calculator","category":"Tools","desc":"Educational drying range tool","url":"/tools/drying-time-calculator/"},{"title":"Documentation Checklist","category":"Tools","desc":"Checkable damage record","url":"/tools/documentation-checklist/"}]
