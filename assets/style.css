@@ -28,7 +28,7 @@ button.primary,.searchbar button,.btn{background:var(--ocean);color:#fff;border:
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.pill{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;padding:6px 12px;border-radius:999px;font-size:.85rem;font-weight:600}
 .hero-search{display:flex;gap:8px;max-width:620px;margin-top:22px}.hero-search input{flex:1;min-width:0;padding:14px 16px;border-radius:12px;border:0;font-size:1rem}
 .section{padding:52px 0}.section.alt{background:#fff}.section.ice{background:var(--ice)}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
 .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:transform .2s,box-shadow .2s}.card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(16,59,92,.13)}
 .card img{aspect-ratio:16/9;object-fit:cover;width:100%}.card-body{padding:18px}.card h3 a{color:var(--navy)}
 .tag{display:inline-block;background:var(--ice);color:var(--ocean);font-size:.75rem;font-weight:700;padding:4px 10px;border-radius:999px;margin-bottom:8px}
@@ -106,4 +106,5 @@ details.faq[open] summary:after{transform:rotate(45deg)}
 @media(max-width:1200px){.main-nav a,.navbtn{padding:10px 7px;font-size:.9rem}}
 @media(max-width:1023px){.drop{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1!important;transform:none!important}}
+.sharebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0;font-size:.9rem}.sharebar a,.sharebar button{padding:6px 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none;background:transparent;cursor:pointer;font:inherit}
 @media print{.site-header,.site-footer,.announce,.progress{display:none}body{background:#fff}}

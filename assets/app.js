@@ -29,4 +29,38 @@ var bar=document.getElementById('progress');
 window.addEventListener('scroll',function(){var h=document.documentElement;var p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);if(bar)bar.style.width=(p*100)+'%';},{passive:true});
 var tocLinks=document.querySelectorAll('.toc a');
 if(tocLinks.length&&'IntersectionObserver' in window){var obs=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){tocLinks.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id)});}});},{rootMargin:'-20% 0px -70% 0px'});document.querySelectorAll('.prose h2[id]').forEach(function(h){obs.observe(h)});}
+// Group D share bar: Facebook, LinkedIn, WhatsApp, X, copy link (real URLs only)
+(function(){var h=document.querySelector('main h1')||document.querySelector('h1');if(!h||document.querySelector('.sharebar'))return;
+var seg=location.pathname.split('/').filter(Boolean);if(seg.length<2)return;
+var u=encodeURIComponent(location.href),t=encodeURIComponent(document.title);
+var bar=document.createElement('nav');bar.className='sharebar';bar.setAttribute('aria-label','Share this page');
+bar.innerHTML='<span>Share:</span> <a target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/sharer/sharer.php?u='+u+'">Facebook</a> <a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/sharing/share-offsite/?url='+u+'">LinkedIn</a> <a target="_blank" rel="noopener noreferrer" href="https://wa.me/?text='+t+'%20'+u+'">WhatsApp</a> <a target="_blank" rel="noopener noreferrer" href="https://twitter.com/intent/tweet?text='+t+'&url='+u+'">X</a> <button type="button" class="share-copy">Copy link</button> <span class="share-msg" role="status"></span>';
+h.insertAdjacentElement('afterend',bar);
+bar.querySelector('.share-copy').addEventListener('click',function(){var m=bar.querySelector('.share-msg');
+if(navigator.clipboard){navigator.clipboard.writeText(location.href).then(function(){m.textContent='Link copied'}).catch(function(){m.textContent=location.href})}else{m.textContent=location.href}});})();
+// Recently visited (this browser only, no tracking sent anywhere)
+(function(){try{var k='recently-visited',list=JSON.parse(localStorage.getItem(k)||'[]');
+var seg=location.pathname.split('/').filter(Boolean);
+if(seg.length>=2){list=list.filter(function(x){return x.u!==location.pathname});
+list.unshift({u:location.pathname,t:document.title.split('|')[0].trim()});list=list.slice(0,6);
+localStorage.setItem(k,JSON.stringify(list));}
+var others=list.filter(function(x){return x.u!==location.pathname}).slice(0,4);
+var anchor=document.querySelector('.sharebar');
+if(others.length&&anchor){var nav=document.createElement('nav');nav.className='sharebar';nav.setAttribute('aria-label','Recently visited');
+nav.innerHTML='<span>Recently visited:</span> '+others.map(function(x){var a=document.createElement('a');a.href=x.u;a.textContent=x.t;return a.outerHTML}).join(' ');
+anchor.insertAdjacentElement('afterend',nav);}}catch(e){}})();
+// Ctrl/Cmd+K command search + save for later (local only)
+(function(){document.addEventListener('keydown',function(e){
+if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();
+var b=document.querySelector('[data-search-open],#searchToggle,.icon-btn[href="/search/"]');
+if(b){b.click();return;} location.href='/search/';}});
+var bar=document.querySelector('.sharebar');if(!bar)return;
+var btn=document.createElement('button');btn.type='button';
+function saved(){try{return JSON.parse(localStorage.getItem('saved-pages')||'[]')}catch(e){return[]}}
+function label(){btn.textContent=saved().some(function(x){return x.u===location.pathname})?'Saved':'Save for later'}
+label();btn.addEventListener('click',function(){var l=saved();
+if(l.some(function(x){return x.u===location.pathname})){l=l.filter(function(x){return x.u!==location.pathname})}
+else{l.unshift({u:location.pathname,t:document.title.split('|')[0].trim()});l=l.slice(0,30)}
+try{localStorage.setItem('saved-pages',JSON.stringify(l))}catch(e){} label();});
+bar.appendChild(btn);})();
 })();

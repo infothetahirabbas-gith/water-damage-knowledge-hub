@@ -56,7 +56,7 @@ def header(active=""):
     nav=f'<a href="/"{" class=\"active\"" if active=="Home" else ""}>Home</a>'
     for label,url,items in drops:
         mega="mega " if len(items)>6 else ""
-        links="".join(f'<a class="drop-item" href="{u}"><img src="{px(pid,240)}" alt="" width="72" height="54" loading="lazy"><span><strong>{esc(t)}</strong><small>{esc(d)}</small></span></a>' for t,u,d,pid in items)
+        links="".join(f'<a class="drop-item" href="{u}"><img src="{px(pid,240)}" alt="{esc(t)}" width="72" height="54" loading="lazy"><span><strong>{esc(t)}</strong><small>{esc(d)}</small></span></a>' for t,u,d,pid in items)
         nav+=f'<div class="has-drop"><button class="navbtn" aria-haspopup="true" aria-expanded="false">{esc(label)} <span class="chev" aria-hidden="true">&#9662;</span></button><div class="drop {mega}" role="menu"><a class="drop-head" href="{url}">{esc(label)} overview</a>{links}</div></div>'
     drawer=f'<a href="/">Home</a>'
     for label,url,items in drops:
@@ -143,7 +143,7 @@ button.primary,.searchbar button,.btn{background:var(--ocean);color:#fff;border:
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.pill{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;padding:6px 12px;border-radius:999px;font-size:.85rem;font-weight:600}
 .hero-search{display:flex;gap:8px;max-width:620px;margin-top:22px}.hero-search input{flex:1;min-width:0;padding:14px 16px;border-radius:12px;border:0;font-size:1rem}
 .section{padding:52px 0}.section.alt{background:#fff}.section.ice{background:var(--ice)}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
 .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:transform .2s,box-shadow .2s}.card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(16,59,92,.13)}
 .card img{aspect-ratio:16/9;object-fit:cover;width:100%}.card-body{padding:18px}.card h3 a{color:var(--navy)}
 .tag{display:inline-block;background:var(--ice);color:var(--ocean);font-size:.75rem;font-weight:700;padding:4px 10px;border-radius:999px;margin-bottom:8px}
@@ -221,6 +221,7 @@ details.faq[open] summary:after{transform:rotate(45deg)}
 @media(max-width:1200px){.main-nav a,.navbtn{padding:10px 7px;font-size:.9rem}}
 @media(max-width:1023px){.drop{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1!important;transform:none!important}}
+.sharebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0;font-size:.9rem}.sharebar a,.sharebar button{padding:6px 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none;background:transparent;cursor:pointer;font:inherit}
 @media print{.site-header,.site-footer,.announce,.progress{display:none}body{background:#fff}}
 '''
 JS=r'''
@@ -254,6 +255,40 @@ var bar=document.getElementById('progress');
 window.addEventListener('scroll',function(){var h=document.documentElement;var p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);if(bar)bar.style.width=(p*100)+'%';},{passive:true});
 var tocLinks=document.querySelectorAll('.toc a');
 if(tocLinks.length&&'IntersectionObserver' in window){var obs=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){tocLinks.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id)});}});},{rootMargin:'-20% 0px -70% 0px'});document.querySelectorAll('.prose h2[id]').forEach(function(h){obs.observe(h)});}
+// Group D share bar: Facebook, LinkedIn, WhatsApp, X, copy link (real URLs only)
+(function(){var h=document.querySelector('main h1')||document.querySelector('h1');if(!h||document.querySelector('.sharebar'))return;
+var seg=location.pathname.split('/').filter(Boolean);if(seg.length<2)return;
+var u=encodeURIComponent(location.href),t=encodeURIComponent(document.title);
+var bar=document.createElement('nav');bar.className='sharebar';bar.setAttribute('aria-label','Share this page');
+bar.innerHTML='<span>Share:</span> <a target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/sharer/sharer.php?u='+u+'">Facebook</a> <a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/sharing/share-offsite/?url='+u+'">LinkedIn</a> <a target="_blank" rel="noopener noreferrer" href="https://wa.me/?text='+t+'%20'+u+'">WhatsApp</a> <a target="_blank" rel="noopener noreferrer" href="https://twitter.com/intent/tweet?text='+t+'&url='+u+'">X</a> <button type="button" class="share-copy">Copy link</button> <span class="share-msg" role="status"></span>';
+h.insertAdjacentElement('afterend',bar);
+bar.querySelector('.share-copy').addEventListener('click',function(){var m=bar.querySelector('.share-msg');
+if(navigator.clipboard){navigator.clipboard.writeText(location.href).then(function(){m.textContent='Link copied'}).catch(function(){m.textContent=location.href})}else{m.textContent=location.href}});})();
+// Recently visited (this browser only, no tracking sent anywhere)
+(function(){try{var k='recently-visited',list=JSON.parse(localStorage.getItem(k)||'[]');
+var seg=location.pathname.split('/').filter(Boolean);
+if(seg.length>=2){list=list.filter(function(x){return x.u!==location.pathname});
+list.unshift({u:location.pathname,t:document.title.split('|')[0].trim()});list=list.slice(0,6);
+localStorage.setItem(k,JSON.stringify(list));}
+var others=list.filter(function(x){return x.u!==location.pathname}).slice(0,4);
+var anchor=document.querySelector('.sharebar');
+if(others.length&&anchor){var nav=document.createElement('nav');nav.className='sharebar';nav.setAttribute('aria-label','Recently visited');
+nav.innerHTML='<span>Recently visited:</span> '+others.map(function(x){var a=document.createElement('a');a.href=x.u;a.textContent=x.t;return a.outerHTML}).join(' ');
+anchor.insertAdjacentElement('afterend',nav);}}catch(e){}})();
+// Ctrl/Cmd+K command search + save for later (local only)
+(function(){document.addEventListener('keydown',function(e){
+if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();
+var b=document.querySelector('[data-search-open],#searchToggle,.icon-btn[href="/search/"]');
+if(b){b.click();return;} location.href='/search/';}});
+var bar=document.querySelector('.sharebar');if(!bar)return;
+var btn=document.createElement('button');btn.type='button';
+function saved(){try{return JSON.parse(localStorage.getItem('saved-pages')||'[]')}catch(e){return[]}}
+function label(){btn.textContent=saved().some(function(x){return x.u===location.pathname})?'Saved':'Save for later'}
+label();btn.addEventListener('click',function(){var l=saved();
+if(l.some(function(x){return x.u===location.pathname})){l=l.filter(function(x){return x.u!==location.pathname})}
+else{l.unshift({u:location.pathname,t:document.title.split('|')[0].trim()});l=l.slice(0,30)}
+try{localStorage.setItem('saved-pages',JSON.stringify(l))}catch(e){} label();});
+bar.appendChild(btn);})();
 })();
 '''
 def articles_in(ci): return [a for a in A if a[1]==ci]
@@ -334,7 +369,7 @@ def topic_art(slug,title,color):
 def build_rich_article(a,idx):
     c=CATEGORIES[a[1]]; r=RICH[a[0]]
     cr,sch=crumbs([("Home","/"),(c[1],cat_url(c)),(a[2],None)])
-    related=[x for x in articles_in(a[1]) if x[0]!=a[0]][:2]+[A[(idx+7)%len(A)]]
+    related=[x for x in articles_in(a[1]) if x[0]!=a[0]][:3]+[A[(idx+7)%len(A)]]
     secs=r["sections"]
     toc="".join(f'<a href="#{sid}">{esc(t)}</a>' for sid,t,_ in secs)+'<a href="#key-takeaways">Key takeaways</a><a href="#faq">Frequently asked questions</a>'
     glance="".join(f"<tr><th scope=\"row\">{esc(k)}</th><td>{esc(v)}</td></tr>" for k,v in r["glance"])
@@ -366,7 +401,7 @@ def build_articles():
             build_rich_article(a,idx); continue
         c=CATEGORIES[a[1]]; src_name,src_url=SOURCES[a[9]]
         cr,sch=crumbs([("Home","/"),(c[1],cat_url(c)),(a[2],None)])
-        related=[x for x in articles_in(a[1]) if x[0]!=a[0]][:2]+[A[(idx+7)%len(A)]]
+        related=[x for x in articles_in(a[1]) if x[0]!=a[0]][:3]+[A[(idx+7)%len(A)]]
         secs=[("why-it-happens","Why it happens",f"<p>{esc(a[4])}</p><p>For authoritative background, see <a href=\"{src_url}\" rel=\"noopener\" target=\"_blank\">{esc(src_name)}</a>. Guidance there is general and jurisdiction specific where programs are discussed, so check your own policy and local rules before acting.</p>"),
         ("signs-to-check","Signs to check","<ul>"+"".join(f"<li>{esc(s)}</li>" for s in a[5])+"</ul><p>Record what you see with dated photos. Patterns over time, such as growth after rain or after appliance use, are often more informative than a single observation.</p>"),
         ("what-to-do-first","What to do first","<ol>"+"".join(f"<li>{esc(s)}</li>" for s in a[6])+"</ol><p>Safety comes before property. If water is near electricity, sewage is present, or a ceiling is sagging, keep people away and seek qualified help.</p>"),
@@ -540,7 +575,7 @@ def build_search_sitemap_404():
 var params=new URLSearchParams(location.search),q=(params.get('q')||'').toLowerCase(),cat='';
 document.getElementById('sq').value=params.get('q')||'';
 function render(data){{var m=data.filter(function(x){{return (!cat||x.category===cat)&&(!q||(x.title+' '+x.category+' '+x.desc).toLowerCase().indexOf(q)>-1)}});
-document.getElementById('results').innerHTML=m.length?m.map(function(x){{return '<article class="card">'+(x.img?'<a href="'+x.url+'"><img src="'+x.img+'" alt="" width="800" height="450" loading="lazy"></a>':'')+'<div class="card-body"><span class="tag">'+x.category+'</span><h3><a href="'+x.url+'">'+x.title+'</a></h3><p>'+x.desc+'</p></div></article>'}}).join(''):'<p>No guides match. Try: mold, basement, flood, insurance.</p>';}}
+document.getElementById('results').innerHTML=m.length?m.map(function(x){{return '<article class="card">'+(x.img?'<a href="'+x.url+'"><img src="'+x.img+'" alt="'+x.title.replace(/"/g,'')+'" width="800" height="450" loading="lazy"></a>':'')+'<div class="card-body"><span class="tag">'+x.category+'</span><h3><a href="'+x.url+'">'+x.title+'</a></h3><p>'+x.desc+'</p></div></article>'}}).join(''):'<p>No guides match. Try: mold, basement, flood, insurance.</p>';}}
 fetch('/assets/search-index.json').then(function(r){{return r.json()}}).then(function(data){{window._idx=data;render(data);
 document.querySelectorAll('#catFilters button').forEach(function(b){{b.addEventListener('click',function(){{document.querySelectorAll('#catFilters button').forEach(function(x){{x.classList.remove('on')}});b.classList.add('on');cat=b.dataset.cat;render(data);}})}});}});
 </script>'''
