@@ -329,6 +329,76 @@
   "img": "/images/thermal-cameras-finding-moisture-limits.svg"
  },
  {
+  "title": "Water Damage Classes 1 to 4: How Hard Is It to Dry?",
+  "category": "Water Damage Fundamentals",
+  "desc": "A water damage class describes drying difficulty, not how dirty the water is. Classes 1 to 3 depend on how much wet porous surface a room has. Class 4 means water is bound deep inside dense materials.",
+  "url": "/water-damage-fundamentals/water-damage-classes-1-to-4-explained/",
+  "img": "/images/water-damage-classes-1-to-4-explained.svg"
+ },
+ {
+  "title": "Ice Dams on a Roof: Causes, Damage and Prevention",
+  "category": "Causes and Types",
+  "desc": "An ice dam is a ridge of ice at a cold roof edge. It traps meltwater behind it. That water can back up under shingles and leak into walls and ceilings below.",
+  "url": "/causes-and-types/ice-dams-roof-causes-prevention/",
+  "img": "/images/ice-dams-roof-causes-prevention.svg"
+ },
+ {
+  "title": "Returning Home After a Flood: Safety Checks First",
+  "category": "Flood Damage",
+  "desc": "Return home only when local authorities say it is safe. Check the building, power and water before you start cleanup. Floodwater can carry germs and chemicals, so protect skin and document damage early.",
+  "url": "/flood-damage/returning-home-after-a-flood-safety/",
+  "img": "/images/returning-home-after-a-flood-safety.svg"
+ },
+ {
+  "title": "Interior vs Exterior French Drain: Which Basement System?",
+  "category": "Basement Water Damage",
+  "desc": "Both systems use perforated pipe in gravel to collect groundwater. An interior drain manages water at the basement floor edge. An exterior drain intercepts water at the footing, before it reaches the wall.",
+  "url": "/basement-water-damage/interior-vs-exterior-french-drain-basement/",
+  "img": "/images/interior-vs-exterior-french-drain-basement.svg"
+ },
+ {
+  "title": "Black Mold (Stachybotrys): What the CDC Actually Says",
+  "category": "Mold and Moisture",
+  "desc": "Black mold is a nickname, not a health diagnosis. The CDC says to treat all molds the same for health risk and removal. Fixing the moisture source matters more than naming the species.",
+  "url": "/mold-and-moisture/black-mold-stachybotrys-facts-cdc/",
+  "img": "/images/black-mold-stachybotrys-facts-cdc.svg"
+ },
+ {
+  "title": "Main Water Shutoff Valve: Find It and Test It Before a Leak",
+  "category": "Prevention and Maintenance",
+  "desc": "Your main shutoff valve stops all water entering the home. Find it, tag it, and test it on a calm day, before a burst pipe forces a rushed search in the dark.",
+  "url": "/prevention-and-maintenance/main-water-shutoff-valve-find-and-test/",
+  "img": "/images/main-water-shutoff-valve-find-and-test.svg"
+ },
+ {
+  "title": "Actual Cash Value vs Replacement Cost, Explained (US)",
+  "category": "Insurance Education",
+  "desc": "Replacement cost pays to repair or replace with similar kind and quality. Actual cash value subtracts depreciation, so the payment is often lower. This United States guide explains the difference.",
+  "url": "/insurance-education/actual-cash-value-vs-replacement-cost-us/",
+  "img": "/images/actual-cash-value-vs-replacement-cost-us.svg"
+ },
+ {
+  "title": "LGR vs Conventional Dehumidifiers in Water Damage Drying",
+  "category": "Repair and Restoration Education",
+  "desc": "Both machines pull water from air, but an LGR unit keeps drying to lower humidity levels. Grain depression shows how much moisture each pass removes. This guide explains the United States restoration terms.",
+  "url": "/repair-and-restoration-education/lgr-vs-conventional-dehumidifier-drying/",
+  "img": "/images/lgr-vs-conventional-dehumidifier-drying.svg"
+ },
+ {
+  "title": "Basement Waterproofing Cost Factors: Reading the Scope",
+  "category": "Water Damage Costs",
+  "desc": "Published cost guides disagree because basement waterproofing is not one job. Crack sealing, interior drains, and exterior excavation differ greatly. Learn to read scope before comparing any quotes in the United States.",
+  "url": "/water-damage-costs/basement-waterproofing-cost-factors-scope/",
+  "img": "/images/basement-waterproofing-cost-factors-scope.svg"
+ },
+ {
+  "title": "Borescope Cameras for Wall Cavities: Uses and Limits",
+  "category": "Tools and Research",
+  "desc": "A borescope camera looks inside a wall through a small hole. It can show staining, insulation, and pipe joints. It cannot measure moisture or clear a whole wall from one narrow view.",
+  "url": "/tools-and-research/borescope-inspection-cameras-wall-cavities/",
+  "img": "/images/borescope-inspection-cameras-wall-cavities.svg"
+ },
+ {
   "title": "Water Damage Fundamentals",
   "category": "Category",
   "desc": "Core concepts, categories of water, timelines and how buildings respond to unwanted water.",
