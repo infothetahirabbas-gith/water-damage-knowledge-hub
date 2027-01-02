@@ -16,8 +16,8 @@ Total articles after batch: 47. Sitemap URLs: 74. Repo commit: e366c160f90a0d5ef
 
 Dedupe note for next run: do not repeat these slugs or primary intents. Legacy 37 launch articles remain thin template pages; expand oldest/thinnest alongside future batches per governing prompt.
 
-## 2027-01-02, Day 2, 10 articles, one per category
-Total articles after batch: 57. Sitemap URLs: 84.
+## 2027-01-02, Day 2, 10 articles live, one per category
+Total articles after batch: 57. Sitemap URLs: 84. Repo commit: a0e8b2bd88e7962d1581a50a79800fe8e6d411ae (repair push 2 Jan after scheduled run restart; plain-verified 10/10 twice, sitemap 84 with 10/10 new).
 
 1. Water Damage Classes 1 to 4: How Hard Is It to Dry? | https://water-damage-knowledge-hub.vercel.app/water-damage-fundamentals/water-damage-classes-1-to-4-explained/
 2. Ice Dams on a Roof: Causes, Damage and Prevention | https://water-damage-knowledge-hub.vercel.app/causes-and-types/ice-dams-roof-causes-prevention/
